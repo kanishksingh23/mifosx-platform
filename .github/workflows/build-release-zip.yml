@@ -19,7 +19,7 @@ jobs:
     timeout-minutes: 120
     steps:
       - name: Check out mifosx-platform
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -35,7 +35,7 @@ jobs:
         run: release/build-release-zip.sh "release/releases/${RELEASE}.env" build/release
 
       - name: Upload the release zip and notes
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: mifosplatform-${{ inputs.release }}.RELEASE
           path: |
