@@ -1,0 +1,46 @@
+name: Build release zip
+
+# Builds mifosplatform-<release>.RELEASE.zip and its release notes from a release definition
+# in release/releases/, and keeps them as workflow artifacts. Nothing is published.
+
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: "Release to build: the name of a file in release/releases/, without .env (for example 25.12.25)"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Check out mifosx-platform
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Check the release definition exists
+        env:
+          RELEASE: ${{ inputs.release }}
+        run: |
+          test -f "release/releases/${RELEASE}.env" || { echo "release/releases/${RELEASE}.env not found"; exit 1; }
+
+      - name: Build the release zip
+        env:
+          RELEASE: ${{ inputs.release }}
+        run: release/build-release-zip.sh "release/releases/${RELEASE}.env" build/release
+
+      - name: Upload the release zip and notes
+        uses: actions/upload-artifact@v7
+        with:
+          name: mifosplatform-${{ inputs.release }}.RELEASE
+          path: |
+            build/release/*.zip
+            build/release/*.zip.sha256
+            build/release/RELEASE-NOTES-*.md
+          if-no-files-found: error
+          compression-level: 0
